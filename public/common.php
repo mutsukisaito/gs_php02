@@ -18,10 +18,20 @@ set_exception_handler(function (Throwable $error) {
     fail(500, 'データを処理できませんでした。サーバーの設定を確認してください。');
 });
 
-// さくらでは配信フォルダの位置に合わせて、この読み込み先を変更します。
+// ブラウザから送られた値は使わず、このファイルの置き場所で設定を選びます。
 function connectDb(): PDO
 {
-    $config = require dirname(__DIR__) . '/private/db.php';
+    if (basename(__DIR__) === 'public') {
+        // XAMPPでは、publicと同じ階層のprivateを使います。
+        $path = dirname(__DIR__) . '/private/db.php';
+    } else {
+        // さくらでは www/gs/gs_php02 から3階層上に戻り、wwwの外を読みます。
+        $path = dirname(__DIR__, 3) . '/private/gs_php02/db.php';
+    }
+    if (!is_readable($path)) {
+        fail(503, '絵コンテ進捗表は準備中です。');
+    }
+    $config = require $path;
     $dsn = "mysql:host={$config['host']};dbname={$config['database']};charset=utf8mb4";
     return new PDO($dsn, $config['user'], $config['password'], [
         PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
