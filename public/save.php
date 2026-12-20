@@ -15,8 +15,17 @@ header('Content-Type: application/json; charset=utf-8');
 
 // INSERTで空行を追加し、DBが付けた番号をブラウザに返します。
 if ($action === 'add') {
+    // 件数の確認から追加までをひとまとめにし、別タブの同時追加を待たせます。
+    $db->beginTransaction();
+    $ids = $db->query('SELECT id FROM storyboard_cuts ORDER BY id FOR UPDATE')->fetchAll();
+    if (count($ids) >= MAX_CUTS) {
+        $db->rollBack();
+        fail(409, 'カットは最大' . MAX_CUTS . '件です。別タブで追加した場合は再読み込みしてください。');
+    }
     $db->exec("INSERT INTO storyboard_cuts (description, prompt, materials) VALUES ('', '', '')");
-    exit(json_encode(['id' => (int)$db->lastInsertId(), 'revision' => 1]));
+    $newId = (int)$db->lastInsertId();
+    $db->commit();
+    exit(json_encode(['id' => $newId, 'revision' => 1]));
 }
 
 $id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);

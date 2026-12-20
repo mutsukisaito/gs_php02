@@ -2,7 +2,23 @@ const list = document.querySelector('#cuts');
 const addButton = document.querySelector('#add');
 const statusLabel = document.querySelector('#status');
 const token = document.querySelector('meta[name=csrf]').content;
+const limit = Number(addButton.dataset.limit);
+const waiting = new Set();
 let pending = 0;
+let adding = false;
+let savedAt = '';
+
+// 残り件数は行の削除後にも確認します。DBの連番と画面の行数は異なります。
+function refreshAddButton() {
+    const count = list.childElementCount;
+    addButton.disabled = adding || count >= limit;
+    document.querySelector('#count').textContent = count + ' / ' + limit;
+    addButton.title = count >= limit ? '上限に達しました。削除すると追加できます。' : '';
+}
+
+function recordSave() {
+    savedAt = new Date().toLocaleTimeString('ja-JP', {hour12: false});
+}
 
 // 秒数は百分の一秒単位の整数で足し、小数の計算で起きるずれを避けます。
 function refreshProgress() {
@@ -29,7 +45,7 @@ function refreshStatus() {
     const problem = !!list.querySelector('.error:not(:empty)');
     statusLabel.classList.toggle('problem', problem);
     statusLabel.textContent = problem ? '未保存の変更があります' :
-        pending ? '保存中…' : '自動保存済み';
+        pending ? '保存中…' : savedAt ? '自動保存済み ' + savedAt : '自動保存オン';
 }
 
 async function send(fields) {
@@ -51,6 +67,7 @@ function renderCut(cut) {
     const errors = new Map();
     let queue = Promise.resolve();
     let timer;
+    let deadline;
 
     // 同じ行の保存は送信順に処理し、直前の保存で受け取った版番号を次に渡します。
     function save(group, fields, onSuccess = () => {}) {
@@ -60,6 +77,7 @@ function renderCut(cut) {
             try {
                 const result = await send({...fields, id: cut.id, revision: cut.revision});
                 cut.revision = result.revision;
+                recordSave();
                 errors.delete(group);
                 onSuccess();
             } catch (error) {
@@ -77,6 +95,8 @@ function renderCut(cut) {
     function saveText() {
         if (!timer) return;
         clearTimeout(timer);
+        clearTimeout(deadline);
+        waiting.delete(saveText);
         timer = null;
         pending--;
         const values = {action: 'text'};
@@ -97,8 +117,12 @@ function renderCut(cut) {
         input.value = input.name === 'seconds' && cut.seconds ? Number(cut.seconds) : cut[input.name] ?? '';
         input.oninput = () => {
             refreshProgress();
-            // 連続入力中は待ち、手が止まったときか欄を離れたときに保存します。
-            if (!timer) pending++;
+            // 入力が止まれば0.5秒後、入力が続くときも最初の変更から3秒で保存します。
+            if (!timer) {
+                pending++;
+                waiting.add(saveText);
+                deadline = setTimeout(saveText, 3000);
+            }
             clearTimeout(timer);
             timer = setTimeout(saveText, 500);
             refreshStatus();
@@ -157,6 +181,7 @@ function renderCut(cut) {
         row.inert = true;
         await save('delete', {action:'delete'}, () => {
             row.remove();
+            refreshAddButton();
             refreshProgress();
         });
         row.inert = false;
@@ -169,12 +194,21 @@ function renderCut(cut) {
 JSON.parse(list.dataset.cuts).forEach(renderCut);
 refreshProgress();
 refreshStatus();
+refreshAddButton();
+
+// タブを切り替えるときも、タイマー待ちの行をすぐに保存します。
+document.addEventListener('visibilitychange', () => {
+    if (document.hidden) waiting.forEach(saveText => saveText());
+});
 addButton.onclick = async () => {
-    addButton.disabled = true;
+    if (adding || list.childElementCount >= limit) return;
+    adding = true;
+    refreshAddButton();
     pending++;
     refreshStatus();
     try {
         const row = renderCut(await send({action:'add'}));
+        recordSave();
         refreshProgress();
         row.scrollIntoView({block:'center'});
     } catch (error) {
@@ -182,7 +216,8 @@ addButton.onclick = async () => {
     } finally {
         pending--;
         refreshStatus();
-        addButton.disabled = false;
+        adding = false;
+        refreshAddButton();
     }
 };
 window.addEventListener('beforeunload', event => {

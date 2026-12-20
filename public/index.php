@@ -16,8 +16,8 @@ $initialData = htmlspecialchars(json_encode($cuts, JSON_THROW_ON_ERROR), ENT_QUO
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf" content="<?= $token ?>">
     <title>絵コンテ進捗表</title>
-    <link rel="stylesheet" href="editor.css">
-    <script src="editor.js" defer></script>
+    <link rel="stylesheet" href="editor.css?v=<?= filemtime(__DIR__ . '/editor.css') ?>">
+    <script src="editor.js?v=<?= filemtime(__DIR__ . '/editor.js') ?>" defer></script>
 </head>
 <body>
 <svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -42,7 +42,7 @@ $initialData = htmlspecialchars(json_encode($cuts, JSON_THROW_ON_ERROR), ENT_QUO
     </div>
     <div id="cuts" data-cuts="<?= $initialData ?>"></div>
 </main>
-<button id="add"><b>＋</b> カット追加</button>
+<button id="add" data-limit="<?= MAX_CUTS ?>"><b>＋</b> カット追加 <span id="count"></span></button>
 <noscript>編集にはJavaScriptを有効にしてください。</noscript>
 <!-- カットごとに同じ部品を複製して使います。 -->
 <template id="row">
