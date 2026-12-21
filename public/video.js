@@ -29,16 +29,32 @@ async function accessMovie(id, action, file) {
 }
 
 // 拡張子だけで判断せず、このブラウザで映像を読み込めるか確かめます。
-async function checkMovie(file) {
-    if (!['video/mp4', 'video/webm', 'video/quicktime'].includes(file.type)) return false;
+async function inspectMovie(file) {
+    if (!['video/mp4', 'video/webm', 'video/quicktime'].includes(file.type)) return null;
     const test = document.createElement('video');
     const url = URL.createObjectURL(file);
     try {
         return await new Promise(resolve => {
-            const timer = setTimeout(() => resolve(false), 15000);
-            test.onloadeddata = test.onerror = () => {
+            // 映像が読めないときは登録を中止し、長さだけ不明なら手入力できるようにします。
+            let playable = false;
+            const timer = setTimeout(finish, 15000);
+            function finish() {
                 clearTimeout(timer);
-                resolve(!test.error && test.videoWidth > 0);
+                resolve(playable ? {duration: test.duration} : null);
+            }
+            test.onerror = finish;
+            test.onloadeddata = () => {
+                playable = test.videoWidth > 0;
+                if (!playable || Number.isFinite(test.duration)) {
+                    finish();
+                    return;
+                }
+                // 録画したWebMなどで長さが未確定の場合は、末尾へ移動して再確認します。
+                test.ondurationchange = () => {
+                    if (Number.isFinite(test.duration)) finish();
+                };
+                test.onseeked = finish;
+                test.currentTime = Number.MAX_SAFE_INTEGER;
             };
             test.muted = true;
             test.preload = 'auto';
@@ -61,6 +77,8 @@ function setupMovie(row, cutId, deleteButton) {
     const remove = tools.querySelector('button');
     const link = tools.querySelector('a');
     const note = box.querySelector('small');
+    const seconds = row.querySelector('[name=seconds]');
+    choose.title = '動画はこのブラウザに保存し、再生時間を秒数欄に上書きして共有します';
     let url;
 
     // 再生・ダウンロード用の一時URLは、動画を外すときに解放します。
@@ -86,6 +104,7 @@ function setupMovie(row, cutId, deleteButton) {
     }
 
     async function update(action, file) {
+        const previousSeconds = seconds.value;
         const editing = action !== 'read';
         choose.disabled = remove.disabled = deleteButton.disabled = true;
         note.classList.remove('problem');
@@ -95,7 +114,8 @@ function setupMovie(row, cutId, deleteButton) {
             refreshStatus();
         }
         try {
-            if (file && !await checkMovie(file)) {
+            const movie = file ? await inspectMovie(file) : null;
+            if (file && !movie) {
                 note.classList.add('problem');
                 note.textContent = '再生可能なMP4・WebM・MOVを選んでください。';
                 return;
@@ -104,6 +124,21 @@ function setupMovie(row, cutId, deleteButton) {
             show(editing ? file : result);
             note.textContent = '';
             if (editing) recordSave();
+
+            // 新しく動画を保存したときだけ反映します。復元・削除時や読み込み中の手入力はそのまま残します。
+            if (movie && seconds.value === previousSeconds && !seconds.validity.badInput) {
+                // DBの秒数欄に合わせて、100分の1秒単位に丸めます。
+                const duration = Math.round(movie.duration * 100) / 100;
+                if (!Number.isFinite(duration) || duration < 0.01 || duration > 99999.99) {
+                    note.textContent = '秒数を自動入力できませんでした。手動で入力してください。';
+                    return;
+                }
+                if (Number(seconds.value) !== duration) {
+                    seconds.value = String(duration);
+                    // 手入力と同じ処理で進捗を再計算し、動画本体を送らずに秒数を保存します。
+                    seconds.dispatchEvent(new Event('input', {bubbles: true}));
+                }
+            }
         } catch (error) {
             note.classList.add('problem');
             note.textContent = error.name === 'QuotaExceededError'
