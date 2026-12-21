@@ -1,10 +1,10 @@
 // 画面全体の保存表示を1か所で管理します。複数行を同時に編集することもあります。
-export function createSaveStatus(label, list) {
+export function createSaveStatus(label, root) {
     let pending = 0;
     let savedAt = '';
 
     function hasErrors() {
-        return !!list.querySelector('.error:not(:empty)');
+        return !!root.querySelector('.error:not(:empty)');
     }
 
     function refresh() {
@@ -40,6 +40,11 @@ export function createSaveStatus(label, list) {
 
 // 1カットに1つずつ、送信の順番と入力待ちのタイマーを持たせます。
 export function createCutSaver(cut, saveChanges, status, errorBox, readFields) {
+    return createAutoSaver(cut, saveChanges, status, errorBox, readFields, 'text');
+}
+
+// 作品名とカットで同じ保存手順を使い、版番号と送信待ちはそれぞれ別に管理します。
+export function createAutoSaver(record, saveChanges, status, errorBox, readFields, action) {
     const errors = new Map();
     let queue = Promise.resolve();
     let timer;
@@ -55,7 +60,7 @@ export function createCutSaver(cut, saveChanges, status, errorBox, readFields) {
 
     function renderErrors() {
         // 動画本体は端末、秒数はサーバーなので、片方だけ失敗する場合があります。
-        const localNote = cut.movie && errors.has('text')
+        const localNote = record.movie && errors.has('text')
             ? '動画はこのブラウザに保存済みです。秒数・文章は未保存です。'
             : '';
         errorBox.textContent = localNote + [...errors.values()].join(' ');
@@ -67,8 +72,8 @@ export function createCutSaver(cut, saveChanges, status, errorBox, readFields) {
             let saved = false;
             try {
                 // 直前の保存が終わってから、そのときの版番号で次の変更を送ります。
-                const result = await saveChanges(cut, changes);
-                cut.revision = result.revision;
+                const result = await saveChanges(record, changes);
+                record.revision = result.revision;
                 saved = true;
                 // 送信中に入力が変わった場合は、新しい入力のエラーを消しません。
                 if (version === null || version === editNumber) report(group, '');
@@ -90,7 +95,7 @@ export function createCutSaver(cut, saveChanges, status, errorBox, readFields) {
         timer = null;
         const fields = readFields();
         if (fields) {
-            save('text', {action: 'text', ...fields}, editNumber);
+            save(action, {action, ...fields}, editNumber);
         } else {
             report('text', '秒数は0.01〜99999.99で入力してください。');
         }

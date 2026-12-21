@@ -2,6 +2,8 @@
 
 PHP 8.1以上とpdo_mysql、mbstring、GD（JPEG・PNG対応）、MySQLまたはMariaDBを使います。
 
+既存の絵コンテに作品名を追加するときは、対象DBで `migrations/project-title.sql` だけを実行します。アプリ用DBユーザーには `storyboard_projects` のSELECTとUPDATEを許可します。
+
 1. phpMyAdminで課題用DBを作成し、対象DBを選択して `schema.sql` を初回だけインポートします。空のカットが1件入ります。
 2. Webから読めない場所に `private/db.php` を作り、次のダミー値を置き換えます。可能ならアプリ用DBユーザーの権限を対象テーブルのSELECT、INSERT、UPDATE、DELETEに絞ります。
 

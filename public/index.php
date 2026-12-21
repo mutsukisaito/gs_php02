@@ -1,9 +1,12 @@
 <?php
 require __DIR__ . '/common.php';
 require __DIR__ . '/cuts.php';
+require __DIR__ . '/project.php';
 $token = csrfToken();
 // まず一覧を読み込み、下のHTMLでJavaScriptへ渡します。
-$cuts = listCuts(connectDb());
+$db = connectDb();
+$project = loadProject($db);
+$cuts = listCuts($db);
 // HTML属性の中で引用符や < などが特別な意味を持たないようにします。
 $initialData = htmlspecialchars(json_encode($cuts, JSON_THROW_ON_ERROR), ENT_QUOTES, 'UTF-8');
 ?>
@@ -28,11 +31,14 @@ $initialData = htmlspecialchars(json_encode($cuts, JSON_THROW_ON_ERROR), ENT_QUO
 <header>
     <div class="top"><h1>絵コンテ進捗表</h1><span id="status" role="status"></span></div>
     <div class="summary">
-        <label>作品名 <input readonly value="無題の作品"></label>
+        <label>作品名 <input id="project-title" maxlength="120" placeholder="無題の作品"
+            aria-describedby="title-error" data-revision="<?= (int)$project['revision'] ?>"
+            value="<?= htmlspecialchars($project['title'], ENT_QUOTES, 'UTF-8') ?>"></label>
         <span>進捗</span><span><strong id="percent">0</strong>%</span>
         <progress value="0" max="100" aria-label="作品の進捗"></progress>
         <span id="duration"></span>
     </div>
+    <div id="title-error" class="error" role="alert"></div>
 </header>
 <main>
     <div class="grid heading" aria-hidden="true">

@@ -2,6 +2,7 @@
 require __DIR__ . '/common.php';
 require __DIR__ . '/upload.php';
 require __DIR__ . '/cuts.php';
+require __DIR__ . '/project.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     fail(405, 'POSTで送信してください。');
@@ -41,9 +42,26 @@ if ($action === 'add') {
     exit(json_encode(['id' => $newId, 'revision' => 1]));
 }
 
-$id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
 $revision = filter_input(INPUT_POST, 'revision', FILTER_VALIDATE_INT);
-if (!$id || $id < 1 || !$revision || $revision < 1) {
+if (!$revision || $revision < 1) {
+    fail(400, '版番号を確認できません。');
+}
+
+// 作品名はカットのIDを使いません。空欄も保存し、画面では仮の名前を表示します。
+if ($action === 'title') {
+    $title = $_POST['title'] ?? null;
+    if (!is_string($title) || !mb_check_encoding($title, 'UTF-8') ||
+        mb_strlen($title, 'UTF-8') > 120 || preg_match('/[\r\n\x00]/', $title)) {
+        fail(422, '作品名は改行なしの120文字以内で入力してください。');
+    }
+    if (!updateProjectTitle(connectDb(), $title, $revision)) {
+        fail(409, '別の画面で作品名が変更されました。入力を控えて再読み込みしてください。');
+    }
+    exit(json_encode(['revision' => $revision + 1]));
+}
+
+$id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
+if (!$id || $id < 1) {
     fail(400, '保存先を確認できません。');
 }
 

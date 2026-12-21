@@ -42,3 +42,9 @@ node --test tests/*.test.mjs
 | 入力項目の追加 | index.php の name 属性、cut-editor.js の readFields、save.php の validateFields、cuts.php の SELECT と UPDATE、DB定義 |
 | 画像や動画の保存先 | storage.js と cuts.php |
 | 今後の機能 | [将来構想と設計案](architecture.md) |
+
+## 作品名の自動保存を追う
+
+1. `index.php` が `project.php` の `loadProject` で作品名と版番号を取得します。
+2. `editor.js` が変換確定後の文字を控え、`autosave.js` が入力停止から0.5秒後、または欄を離れたときに保存します。入力が続く間も3秒ごとに送ります。
+3. `storage.js` が作品名と版番号を `save.php` に送ります。`updateProjectTitle` が同じ版のときだけ更新し、次の保存には新しい版番号を使います。

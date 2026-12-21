@@ -1,13 +1,34 @@
 // このファイルが編集画面の入口です。各行の中身はcut-editor.jsで作ります。
 import {createCutEditor} from './cut-editor.js';
-import {createSaveStatus} from './autosave.js';
-import {addCut} from './storage.js';
+import {createSaveStatus, createAutoSaver} from './autosave.js?v=2';
+import {addCut, saveProject} from './storage.js?v=2';
 import {calculateProgress} from './progress.js';
 
 const list = document.querySelector('#cuts');
 const addButton = document.querySelector('#add');
 const limit = Number(addButton.dataset.limit);
-const status = createSaveStatus(document.querySelector('#status'), list);
+const status = createSaveStatus(document.querySelector('#status'), document);
+
+// 日本語の変換途中の文字が保存されないよう、確定した値だけを控えます。
+const title = document.querySelector('#project-title');
+const project = {revision: Number(title.dataset.revision), title: title.value};
+const titleSaver = createAutoSaver(project, saveProject, status,
+    document.querySelector('#title-error'), () => ({title: project.title}), 'title');
+
+function scheduleTitle() {
+    if (project.title === title.value) return;
+    project.title = title.value;
+    titleSaver.schedule();
+}
+
+title.oninput = event => {
+    if (!event.isComposing) scheduleTitle();
+};
+title.oncompositionend = scheduleTitle;
+title.onblur = titleSaver.flush;
+title.onkeydown = event => {
+    if (event.key === 'Enter' && !event.isComposing && event.keyCode !== 229) title.blur();
+};
 
 // DBのIDをキーにして、入力中の値と表示する行を一緒に管理します。
 const editors = new Map();
@@ -76,6 +97,7 @@ refreshRows();
 // ② タブを離れるときは0.5秒を待たず、各行に未送信の入力があれば保存します。
 document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
+        titleSaver.flush();
         for (const editor of editors.values()) editor.flush();
     }
 });

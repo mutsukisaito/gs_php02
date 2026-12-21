@@ -14,7 +14,12 @@ async function send(fields) {
     return response.json();
 }
 
-// 新規追加だけは、まだカットのIDがないので単独で送信します。
+// 作品名には作品自身の版番号だけを付けます。
+export function saveProject(project, changes) {
+    return send({...changes, revision: project.revision});
+}
+
+// 新規追加はまだカットのIDがないので単独で送信します。
 export function addCut() {
     return send({action: 'add'});
 }

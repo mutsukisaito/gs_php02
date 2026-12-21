@@ -1,7 +1,7 @@
 // 本物のDBに接続せず、サーバーから返ってくる版番号やエラーを再現します。
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createCutSaver} from '../public/autosave.js';
+import {createCutSaver, createAutoSaver} from '../public/autosave.js';
 
 function setup(send) {
     const cut = {id: 5, revision: 1, movie: true};
@@ -40,4 +40,26 @@ test('競合したら版を進めず、画像が保存できても文章のエ�
     assert.match(errorBox.textContent, /動画はこのブラウザに保存済み/);
     assert.match(errorBox.textContent, /競合しました/);
     assert.equal(pending(), 0);
+});
+
+test('作品名は最後の入力だけを送り、カットと別の版番号で保存する', async () => {
+    const project = {title: '仮', revision: 7};
+    const sent = [];
+    const send = async (record, fields) => {
+        sent.push([record.revision, fields]);
+        return {revision: record.revision + 1};
+    };
+    const status = {begin() {}, end() {}};
+    const saver = createAutoSaver(project, send, status, {}, () => ({title: project.title}), 'title');
+    saver.schedule();
+    project.title = '夜の街';
+    saver.schedule();
+    saver.flush();
+    project.title = '';
+    saver.schedule();
+    saver.flush();
+    // 送信待ちの処理が両方終わってから確認します。
+    await new Promise(resolve => setImmediate(resolve));
+    assert.deepEqual(sent, [[7, {action: 'title', title: '夜の街'}], [8, {action: 'title', title: ''}]]);
+    assert.equal(project.revision, 9);
 });
