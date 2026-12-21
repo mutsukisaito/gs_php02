@@ -7,7 +7,7 @@ ini_set('display_errors', '0');
 header('Cache-Control: no-store');
 header('X-Content-Type-Options: nosniff');
 header('Cross-Origin-Resource-Policy: same-origin');
-header("Content-Security-Policy: default-src 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'");
+header("Content-Security-Policy: default-src 'self'; media-src blob:; frame-ancestors 'none'; base-uri 'none'; object-src 'none'");
 
 function fail(int $status, string $message): never
 {

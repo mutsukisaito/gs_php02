@@ -22,18 +22,22 @@ progress::-webkit-progress-bar { background:#303436; }
 progress::-webkit-progress-value { background:var(--accent); }
 /* 上部の作品情報はそのままにして、表だけを縦横にスクロールします。 */
 main { flex:1; min-height:0; overflow:auto; scroll-padding-top:40px; padding-bottom:84px; container-type:inline-size; }
-.grid { min-width:1080px; display:grid; grid-template-columns:54px 54px 1.3fr 1.3fr 64px 1fr 1.34fr .78fr 42px; }
+.grid { min-width:1290px; display:grid; grid-template-columns:54px 54px 1.3fr 1.3fr 1.3fr 64px 1fr 1.34fr .78fr 42px; }
 .heading { position:sticky; top:0; z-index:1; background:var(--panel); padding:7px 0; }
 .heading span { padding-left:6px; }
-.heading span:nth-child(1),.heading span:nth-child(2),.heading span:nth-child(5) { text-align:center; padding:0; }
+.heading span:nth-child(1),.heading span:nth-child(2),.heading span:nth-child(6) { text-align:center; padding:0; }
 .cut { padding:15px 0 17px; border-bottom:1px solid #202123; align-items:start; }
 .done,.number { text-align:center; font-size:16px; }
 .number { font-size:20px; line-height:1.2; }
 .done svg,.complete span { display:none; }
 .complete svg { display:inline-block; }
 .picture { display:grid; grid-template-columns:minmax(0,1fr) 30px; margin:0 5px; }
-.choose,.picture img { width:100%; aspect-ratio:16/9; background:var(--panel); object-fit:contain; min-width:0; }
-.picture img { height:auto; background:#050505; }
+.choose,.picture img,.picture video { width:100%; aspect-ratio:16/9; background:var(--panel); object-fit:contain; min-width:0; }
+.heading small { margin-left:5px; color:#a6c9cd; }
+.movie { min-width:0; }
+.movie small { display:block; margin:0 5px; color:#a6c9cd; }
+.movie small.problem { color:#ff988e; }
+.picture img,.picture video { height:auto; background:#050505; }
 .choose,.tools,.delete,.tools a { display:flex; align-items:center; justify-content:center; gap:8px; }
 .choose:hover { background:#22282a; }
 .choose svg { font-size:18px; stroke-width:3; }
@@ -42,7 +46,7 @@ main { flex:1; min-height:0; overflow:auto; scroll-padding-top:40px; padding-bot
 .cut input,.cut textarea { width:100%; padding:2px 6px; }
 .cut input { text-align:center; appearance:textfield; font-size:16px; }
 .cut input::-webkit-inner-spin-button { appearance:none; }
-textarea { resize:none; height:max(99px,calc(12.78cqw - 50px)); }
+textarea { resize:none; height:max(99px,calc(10.42cqw - 45px)); }
 textarea[name=materials] { color:var(--accent); }
 textarea:hover,.cut input:hover { background:#151718; }
 :focus-visible { outline:1px solid var(--accent); outline-offset:-1px; background:var(--panel); }

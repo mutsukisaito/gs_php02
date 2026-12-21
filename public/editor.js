@@ -174,12 +174,16 @@ function renderCut(cut) {
     setupPicture('composition', '構図');
     setupPicture('still', '静止画');
 
-    row.querySelector('.delete').onclick = async () => {
+    const deleteButton = row.querySelector('.delete');
+    const clearMovie = setupMovie(row, cut.id, deleteButton);
+    deleteButton.onclick = async () => {
         const number = row.querySelector('.number').textContent;
-        if (!confirm('カット' + number + 'の画像と文章をすべて削除します。元に戻せません。削除しますか？')) return;
+        if (!confirm('カット' + number + 'の画像・文章と、このブラウザに保存した動画を削除します。元に戻せません。削除しますか？')) return;
         saveText();
         row.inert = true;
         await save('delete', {action:'delete'}, () => {
+            // サーバーが削除を受け付けたときだけ端末の動画も片付けます。
+            clearMovie();
             row.remove();
             refreshAddButton();
             refreshProgress();

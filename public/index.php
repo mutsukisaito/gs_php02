@@ -17,6 +17,7 @@ $initialData = htmlspecialchars(json_encode($cuts, JSON_THROW_ON_ERROR), ENT_QUO
     <meta name="csrf" content="<?= $token ?>">
     <title>絵コンテ進捗表</title>
     <link rel="stylesheet" href="editor.css?v=<?= filemtime(__DIR__ . '/editor.css') ?>">
+    <script src="video.js?v=<?= filemtime(__DIR__ . '/video.js') ?>" defer></script>
     <script src="editor.js?v=<?= filemtime(__DIR__ . '/editor.js') ?>" defer></script>
 </head>
 <body>
@@ -37,7 +38,8 @@ $initialData = htmlspecialchars(json_encode($cuts, JSON_THROW_ON_ERROR), ENT_QUO
 </header>
 <main>
     <div class="grid heading" aria-hidden="true">
-        <span>進捗</span><span>カット</span><span>構図</span><span>静止画</span>
+        <span>進捗</span><span>カット</span>
+        <span>動画 <small>このブラウザのみ</small></span><span>構図</span><span>静止画</span>
         <span>秒数</span><span>内容</span><span>静止画生成プロンプト</span><span>AIに渡す素材</span>
     </div>
     <div id="cuts" data-cuts="<?= $initialData ?>"></div>
@@ -49,6 +51,21 @@ $initialData = htmlspecialchars(json_encode($cuts, JSON_THROW_ON_ERROR), ENT_QUO
     <section class="grid cut">
         <div class="done"><span>未</span><svg aria-label="完了" role="img"><use href="#check"/></svg></div>
         <span class="number"></span>
+        <!-- 動画には送信用のnameを付けず、ブラウザ内で扱います。 -->
+        <div class="movie">
+            <div class="picture">
+                <button class="choose" title="動画はサーバーに送らず、このブラウザに保存します">
+                    <svg><use href="#upload"/></svg>動画アップロード
+                </button>
+                <input hidden type="file" accept="video/mp4,video/webm,video/quicktime,.mov">
+                <video hidden controls playsinline preload="metadata" aria-label="動画プレビュー"></video>
+                <div class="tools" hidden>
+                    <button aria-label="動画を外す" title="動画を外す">×</button>
+                    <a download aria-label="動画をダウンロード" title="動画をダウンロード"><svg><use href="#download"/></svg></a>
+                </div>
+            </div>
+            <small role="status"></small>
+        </div>
         <div class="composition"></div>
         <div class="still"></div>
         <input name="seconds" aria-label="秒数" type="number" step="0.01" min="0.01" max="99999.99">
