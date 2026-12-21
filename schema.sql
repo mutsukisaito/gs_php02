@@ -2,7 +2,9 @@
 CREATE TABLE storyboard_cuts (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     composition MEDIUMBLOB NULL,
-    still MEDIUMBLOB NULL,
+    still MEDIUMBLOB NULL, -- 開始フレーム
+    end_frame MEDIUMBLOB NULL,
+    end_optional TINYINT UNSIGNED NOT NULL DEFAULT 0,
     seconds DECIMAL(7,2) NULL,
     CONSTRAINT chk_seconds CHECK (seconds > 0),
     description TEXT NOT NULL,

@@ -69,6 +69,13 @@ if (!$id || $id < 1) {
 if ($action === 'text') {
     $fields = validateFields($_POST);
     $saved = updateCut(connectDb(), $id, $revision, $fields);
+} elseif ($action === 'end_optional') {
+    // チェックの有無だけを受け取り、秒数や文章とは別に保存します。
+    $optional = $_POST['end_optional'] ?? null;
+    if (!in_array($optional, ['0', '1'], true)) {
+        fail(422, '終了フレームの要否を確認してください。');
+    }
+    $saved = updateEndOptional(connectDb(), $id, $revision, (int)$optional);
 } elseif ($action === 'upload' || $action === 'remove') {
     $column = imageColumn($_POST['kind'] ?? null);
     $image = $action === 'upload' ? uploadedJpeg() : null;

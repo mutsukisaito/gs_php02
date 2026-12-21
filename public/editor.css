@@ -108,28 +108,63 @@ main {
     flex: 1;
     min-height: 0;
     overflow: auto;
+    --fixed-width: 54px;
     scroll-padding-top: 40px;
+    scroll-padding-left: calc(2 * var(--fixed-width));
     padding-bottom: 84px;
     container-type: inline-size;
 }
 .grid {
-    min-width: 1290px;
+    min-width: 1500px;
     display: grid;
-    grid-template-columns: 54px 54px 1.3fr 1.3fr 1.3fr 64px 1fr 1.34fr .78fr 42px;
+    grid-template-columns: repeat(2, var(--fixed-width)) repeat(4, 1.3fr) 64px 1fr 1.34fr .78fr 42px;
 }
 .heading {
     position: sticky;
     top: 0;
-    z-index: 1;
+    z-index: 3;
     background: var(--panel);
-    padding: 7px 0;
 }
 .heading span {
-    padding-left: 6px;
+    padding: 7px 0 7px 6px;
 }
-.heading span:nth-child(1), .heading span:nth-child(2), .heading span:nth-child(6) {
+.heading span:nth-child(-n+2), .seconds-heading {
     text-align: center;
-    padding: 0;
+    padding-left: 0;
+}
+/* 見出しと各行で同じ幅・左位置を使い、横に動く列を背景で隠します。 */
+.grid > :nth-child(-n+2) {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    align-self: stretch;
+    background: #0e0f10;
+}
+.grid > :nth-child(2) {
+    left: var(--fixed-width);
+    box-shadow: inset -1px 0 #303436;
+}
+.heading > :nth-child(-n+2) {
+    background: var(--panel);
+}
+.optional {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: fit-content;
+    margin: 6px 5px 0;
+    cursor: pointer;
+    font-size: 13px;
+}
+.optional input {
+    margin: 0;
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+    accent-color: var(--accent);
+}
+.optional:has(:checked) {
+    color: var(--accent);
 }
 .cut {
     padding: 15px 0 17px;
@@ -206,26 +241,26 @@ main {
 }
 
 /* 画像と文章の高さをそろえ、長い文章は欄の中でスクロールします。 */
-.cut input, .cut textarea {
+.cut input[type=number], .cut textarea {
     width: 100%;
     padding: 2px 6px;
 }
-.cut input {
+.cut input[type=number] {
     text-align: center;
     appearance: textfield;
     font-size: 16px;
 }
-.cut input::-webkit-inner-spin-button {
+.cut input[type=number]::-webkit-inner-spin-button {
     appearance: none;
 }
 textarea {
     resize: none;
-    height: max(99px,calc(10.42cqw - 45px));
+    height: max(99px,calc(8.79cqw - 41.3px));
 }
 textarea[name=materials] {
     color: var(--accent);
 }
-textarea:hover, .cut input:hover {
+textarea:hover, .cut input[type=number]:hover {
     background: #151718;
 }
 :focus-visible {
@@ -242,7 +277,7 @@ textarea:hover, .cut input:hover {
     color: #ff988e;
 }
 .error {
-    grid-column: 2/-1;
+    grid-column: 3/-1;
 }
 
 /* カット追加ボタンは表をスクロールしても画面左下に残します。 */
@@ -274,6 +309,9 @@ textarea:hover, .cut input:hover {
 
 /* 小さい画面では作品名の下に進捗を表示します。 */
 @media(max-width:760px) {
+    main {
+        --fixed-width: 46px;
+    }
     .summary {
         gap: 10px;
     }

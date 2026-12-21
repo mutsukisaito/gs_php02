@@ -19,13 +19,13 @@
 
 ## 3. 画像と動画の違い
 
-- [image.js](../public/image.js) は構図と静止画で共通です。画像は [upload.php](../public/upload.php) で確認・縮小し、DBに保存します。表示するときは [image.php](../public/image.php) が1枚ずつ返します。
+- [image.js](../public/image.js) は構図と開始・終了フレームで共通です。画像は [upload.php](../public/upload.php) で確認・縮小し、DBに保存します。表示するときは [image.php](../public/image.php) が1枚ずつ返します。
 - [video.js](../public/video.js) の `inspectMovie()` が動画を調べ、[storage.js](../public/storage.js) の `saveMovie()` がこのブラウザのIndexedDBにコピーを保存します。動画を新しく選んだ場合だけ `applyDuration()` が秒数を反映します。動画ファイルは送信しません。
 - 動画を保存した後に通信が失敗すると、動画だけが手元に残る場合があります。画面上の「自動保存済み」と行ごとのエラーを確認してください。
 
 ## 4. 進捗の計算を確認するとき
 
-[progress.js](../public/progress.js) の `calculateProgress()` は秒数と素材の有無を受け取り、計算結果を返します。表示は [editor.js](../public/editor.js) の `renderProgress()` が担当します。例えば9秒と11秒の2カットで、9秒の静止画だけがあれば、完成分は4.5秒相当で全体の22.5%です。
+[progress.js](../public/progress.js) の `framesReady()` は開始画像（`still`）と、終了画像（`end_frame`）または不要チェック（`end_optional`）の組み合わせを判定します。`calculateProgress()` は秒数と素材の有無を受け取り、計算結果を返します。表示は [editor.js](../public/editor.js) の `renderProgress()` が担当します。例えば9秒と11秒の2カットで、9秒の開始・終了フレームだけがあれば、完成分は4.5秒相当で全体の22.5%です。
 
 Node.js 22.24で確認したテストを課題フォルダから実行できます。DBや公開データは変更しません。
 

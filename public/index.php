@@ -43,8 +43,8 @@ $initialData = htmlspecialchars(json_encode($cuts, JSON_THROW_ON_ERROR), ENT_QUO
 <main>
     <div class="grid heading" aria-hidden="true">
         <span>進捗</span><span>カット</span>
-        <span>動画 <small>このブラウザのみ</small></span><span>構図</span><span>静止画</span>
-        <span>秒数</span><span>内容</span><span>静止画生成プロンプト</span><span>AIに渡す素材</span>
+        <span>動画 <small>このブラウザのみ</small></span><span>構図</span><span>開始フレーム</span><span>終了フレーム</span>
+        <span class="seconds-heading">秒数</span><span>内容</span><span>静止画生成プロンプト</span><span>AIに渡す素材</span>
     </div>
     <div id="cuts" data-cuts="<?= $initialData ?>"></div>
 </main>
@@ -71,7 +71,12 @@ $initialData = htmlspecialchars(json_encode($cuts, JSON_THROW_ON_ERROR), ENT_QUO
             <small role="status"></small>
         </div>
         <div class="composition"></div>
+        <!-- これまでの静止画を開始フレームに引き継ぎます。 -->
         <div class="still"></div>
+        <div class="end-frame">
+            <div class="end-image"></div>
+            <label class="optional"><input type="checkbox" aria-label="終了フレーム不要">不要</label>
+        </div>
         <input name="seconds" aria-label="秒数" type="number" step="0.01" min="0.01" max="99999.99">
         <textarea name="description" aria-label="内容" maxlength="10000"></textarea>
         <textarea name="prompt" aria-label="静止画生成プロンプト" maxlength="10000"></textarea>

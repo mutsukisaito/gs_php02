@@ -59,10 +59,10 @@ function csrfToken(): string
     return $_SESSION['token'];
 }
 
-// SQLの列名には、決めておいた2種類しか使えないようにします。
+// SQLの列名には、決めておいた3種類しか使えないようにします。
 function imageColumn(mixed $name): string
 {
-    if (!in_array($name, ['composition', 'still'], true)) {
+    if (!in_array($name, ['composition', 'still', 'end_frame'], true)) {
         fail(400, '画像の種類が不正です。');
     }
     return $name;

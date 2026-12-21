@@ -1,8 +1,8 @@
 // このファイルが編集画面の入口です。各行の中身はcut-editor.jsで作ります。
-import {createCutEditor} from './cut-editor.js';
+import {createCutEditor} from './cut-editor.js?v=frames1';
 import {createSaveStatus, createAutoSaver} from './autosave.js?v=2';
 import {addCut, saveProject} from './storage.js?v=2';
-import {calculateProgress} from './progress.js';
+import {calculateProgress, framesReady} from './progress.js?v=frames1';
 
 const list = document.querySelector('#cuts');
 const addButton = document.querySelector('#add');
@@ -59,7 +59,7 @@ function renderProgress(result) {
         badge.querySelector('span').textContent = percent === 50 ? '50%' : '未';
         badge.classList.toggle('complete', percent === 100);
         badge.title = !cut.seconds ? '秒数を入力すると進捗に反映されます' :
-            '静止画 ' + (cut.still ? '50%' : '0%') + ' ＋ 動画 ' + (cut.movie ? '50%' : '0%');
+            'フレーム ' + (framesReady(cut) ? '50%' : '0%') + ' ＋ 動画 ' + (cut.movie ? '50%' : '0%');
     }
     document.querySelector('#percent').textContent = result.percent;
     document.querySelector('progress').value = result.percent;

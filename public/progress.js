@@ -1,3 +1,8 @@
+// 既存の静止画（still）が開始フレームです。「不要」は終了側だけを免除します。
+export function framesReady(cut) {
+    return cut.still && (cut.end_frame || cut.end_optional);
+}
+
 // 各カットの秒数と素材の有無から、作品全体の進捗を求めます。
 // HTMLや保存先を参照しないので、計算だけを取り出してテストできます。
 export function calculateProgress(cuts) {
@@ -10,7 +15,7 @@ export function calculateProgress(cuts) {
         const time = Math.round(cut.seconds * 100);
         let percent = 0;
         if (time > 0) {
-            if (cut.still) percent += 50;
+            if (framesReady(cut)) percent += 50;
             if (cut.movie) percent += 50;
             total += time;
             finished += time * percent / 100;

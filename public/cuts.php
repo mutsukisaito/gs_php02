@@ -5,7 +5,8 @@
 function listCuts(PDO $db): array
 {
     $sql = 'SELECT id, revision, seconds, description, prompt, materials,
-                   composition IS NOT NULL AS composition, still IS NOT NULL AS still
+                   composition IS NOT NULL AS composition, still IS NOT NULL AS still,
+                   end_frame IS NOT NULL AS end_frame, end_optional
             FROM storyboard_cuts ORDER BY id';
     return $db->query($sql)->fetchAll();
 }
@@ -48,11 +49,18 @@ function updateCut(PDO $db, int $id, int $revision, array $fields): bool
     return changeCut($db, $id, $revision, $sql, $fields);
 }
 
-// 列名はimageColumnで確認済みの構図または静止画です。画像を外すときはNULLを渡します。
+// 列名はimageColumnで確認済みの構図、開始フレーム、終了フレームです。画像を外すときはNULLを渡します。
 function updateImage(PDO $db, int $id, int $revision, string $column, ?string $image): bool
 {
     $sql = "UPDATE storyboard_cuts SET $column=?, revision=revision+1";
     return changeCut($db, $id, $revision, $sql, [$image]);
+}
+
+// 「不要」の切り替えでは登録済みの画像を消しません。
+function updateEndOptional(PDO $db, int $id, int $revision, int $optional): bool
+{
+    $sql = 'UPDATE storyboard_cuts SET end_optional=?, revision=revision+1';
+    return changeCut($db, $id, $revision, $sql, [$optional]);
 }
 
 function readImage(PDO $db, int $id, string $column): ?string

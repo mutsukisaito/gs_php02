@@ -51,6 +51,24 @@ function bindFields(inputs, cut, saver, refreshProgress) {
     return {applyDuration, secondsVersion: () => secondsVersion};
 }
 
+// 画像と同じ保存待ちの列に並べ、版番号の更新が重ならないようにします。
+function bindEndOptional(row, cut, saver, refreshProgress) {
+    const checkbox = row.querySelector('.optional input');
+    checkbox.checked = cut.end_optional;
+    checkbox.onchange = async () => {
+        checkbox.disabled = true;
+        const optional = checkbox.checked;
+        const saved = await saver.save('end_optional', {
+            action: 'end_optional', end_optional: Number(optional),
+        });
+        // 保存できなかった場合はチェックを元に戻し、進捗を変えません。
+        if (saved) cut.end_optional = optional;
+        checkbox.checked = cut.end_optional;
+        checkbox.disabled = false;
+        refreshProgress();
+    };
+}
+
 // 1行を組み立てます。追加直後の行も、DBから読み込んだ行も同じ形にそろえます。
 export function createCutEditor(data, status, refreshProgress, removeRow) {
     const row = document.querySelector('#row').content.firstElementChild.cloneNode(true);
@@ -60,6 +78,8 @@ export function createCutEditor(data, status, refreshProgress, removeRow) {
         seconds: data.seconds ? Number(data.seconds) : null,
         composition: Number(data.composition) === 1,
         still: Number(data.still) === 1,
+        end_frame: Number(data.end_frame) === 1,
+        end_optional: Number(data.end_optional) === 1,
         movie: false,
     };
     const inputs = Array.from(row.querySelectorAll('[name]'));
@@ -67,7 +87,9 @@ export function createCutEditor(data, status, refreshProgress, removeRow) {
     const saver = createCutSaver(cut, saveCut, status, errorBox, () => readFields(inputs));
     const fields = bindFields(inputs, cut, saver, refreshProgress);
     bindImageField(row.querySelector('.composition'), cut, 'composition', '構図', saver, refreshProgress);
-    bindImageField(row.querySelector('.still'), cut, 'still', '静止画', saver, refreshProgress);
+    bindImageField(row.querySelector('.still'), cut, 'still', '開始フレーム', saver, refreshProgress);
+    bindImageField(row.querySelector('.end-image'), cut, 'end_frame', '終了フレーム', saver, refreshProgress);
+    bindEndOptional(row, cut, saver, refreshProgress);
     const clearMovie = setupMovie(row, cut, status, fields, () => {
         saver.renderErrors();
         refreshProgress();
