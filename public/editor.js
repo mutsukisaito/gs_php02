@@ -30,15 +30,23 @@ function refreshProgress() {
         row.setAttribute('aria-label', 'カット' + number);
         const input = row.querySelector('[name=seconds]');
         const time = input.validity.valid ? Math.round(Number(input.value) * 100) : 0;
-        const complete = time > 0 && !row.querySelector('.still img').hidden;
-        row.querySelector('.done').classList.toggle('complete', complete);
+        // 秒数が入ったら、静止画とこのブラウザの動画に半分ずつ配分します。
+        const hasStill = !row.querySelector('.still img').hidden;
+        const hasMovie = !row.querySelector('.movie video').hidden;
+        const steps = time > 0 ? Number(hasStill) + Number(hasMovie) : 0;
+        const badge = row.querySelector('.done');
+        badge.querySelector('span').textContent = steps === 1 ? '50%' : '未';
+        badge.classList.toggle('complete', steps === 2);
+        badge.title = !time ? '秒数を入力すると進捗に反映されます' :
+            '静止画 ' + (hasStill ? '50%' : '0%') + ' ＋ 動画 ' + (hasMovie ? '50%' : '0%');
         total += time;
-        if (complete) finished += time;
+        finished += time * steps / 2;
     });
-    const percent = total ? Math.round(finished / total * 100) : 0;
+    // 全カットの進捗を秒数で重み付けし、最後に小数第1位まで丸めます。
+    const percent = total ? Math.round(finished / total * 1000) / 10 : 0;
     document.querySelector('#percent').textContent = percent;
     document.querySelector('progress').value = percent;
-    document.querySelector('#duration').textContent = finished / 100 + '秒 / ' + total / 100 + '秒';
+    document.querySelector('#duration').textContent = finished / 100 + '秒相当 / ' + total / 100 + '秒';
 }
 
 function refreshStatus() {

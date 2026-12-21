@@ -81,6 +81,8 @@ function setupMovie(row, cutId, deleteButton) {
             link.download = file.name;
             video.title = file.name;
         }
+        // ブラウザからの復元や動画の追加・削除が終わった時点で進捗を計算し直します。
+        refreshProgress();
     }
 
     async function update(action, file) {
