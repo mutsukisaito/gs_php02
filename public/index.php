@@ -17,17 +17,11 @@ $initialData = htmlspecialchars(json_encode($cuts, JSON_THROW_ON_ERROR), ENT_QUO
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf" content="<?= $token ?>">
     <title>絵コンテ進捗表</title>
-    <link rel="stylesheet" href="editor.css?v=<?= filemtime(__DIR__ . '/editor.css') ?>">
-    <!-- editor.jsから必要な部品を読み込み、HTMLが完成してから実行します。 -->
-    <script type="module" src="editor.js?v=<?= filemtime(__DIR__ . '/editor.js') ?>"></script>
+    <link rel="stylesheet" href="css/editor.css?v=<?= filemtime(__DIR__ . '/css/editor.css') ?>">
+    <!-- js/editor.jsから必要な部品を読み込み、HTMLが完成してから実行します。 -->
+    <script type="module" src="js/editor.js?v=<?= filemtime(__DIR__ . '/js/editor.js') ?>"></script>
 </head>
 <body>
-<svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <symbol id="upload" viewBox="0 0 24 24"><path d="M12 16V2m-6 6 6-6 6 6M3 16v5h18v-5"/></symbol>
-    <symbol id="download" viewBox="0 0 24 24"><path d="M12 2v14m-6-6 6 6 6-6M3 17v4h18v-4"/></symbol>
-    <symbol id="trash" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></symbol>
-    <symbol id="check" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="2"/><path d="m7 12 3 3 7-7"/></symbol>
-</svg>
 <header>
     <div class="top"><h1>絵コンテ進捗表</h1><span id="status" role="status"></span></div>
     <div class="summary">
@@ -53,19 +47,19 @@ $initialData = htmlspecialchars(json_encode($cuts, JSON_THROW_ON_ERROR), ENT_QUO
 <!-- カットごとに同じ部品を複製して使います。 -->
 <template id="row">
     <section class="grid cut">
-        <div class="done"><span>未</span><svg aria-label="完了" role="img"><use href="#check"/></svg></div>
+        <div class="done"><span>未</span><svg aria-label="完了" role="img"><use href="img/icons.svg#check"/></svg></div>
         <span class="number"></span>
         <!-- 動画には送信用のnameを付けず、ブラウザ内で扱います。 -->
         <div class="movie">
             <div class="picture">
                 <button class="choose" title="動画はサーバーに送らず、このブラウザに保存します">
-                    <svg><use href="#upload"/></svg>動画アップロード
+                    <svg><use href="img/icons.svg#upload"/></svg>動画アップロード
                 </button>
                 <input hidden type="file" accept="video/mp4,video/webm,video/quicktime,.mov">
                 <video hidden controls playsinline preload="metadata" aria-label="動画プレビュー"></video>
                 <div class="tools" hidden>
                     <button aria-label="動画を外す" title="動画を外す">×</button>
-                    <a download aria-label="動画をダウンロード" title="動画をダウンロード"><svg><use href="#download"/></svg></a>
+                    <a download aria-label="動画をダウンロード" title="動画をダウンロード"><svg><use href="img/icons.svg#download"/></svg></a>
                 </div>
             </div>
             <small role="status"></small>
@@ -81,20 +75,20 @@ $initialData = htmlspecialchars(json_encode($cuts, JSON_THROW_ON_ERROR), ENT_QUO
         <textarea name="description" aria-label="内容" maxlength="10000"></textarea>
         <textarea name="prompt" aria-label="静止画生成プロンプト" maxlength="10000"></textarea>
         <textarea name="materials" aria-label="AIに渡す素材" maxlength="10000"></textarea>
-        <button class="delete" title="カットを削除" aria-label="カットを削除"><svg><use href="#trash"/></svg></button>
+        <button class="delete" title="カットを削除" aria-label="カットを削除"><svg><use href="img/icons.svg#trash"/></svg></button>
         <div class="error" role="alert"></div>
     </section>
 </template>
 <template id="picture">
     <div class="picture">
         <button class="choose" title="JPEG・PNG（8MBまで）">
-            <svg><use href="#upload"/></svg>画像アップロード
+            <svg><use href="img/icons.svg#upload"/></svg>画像アップロード
         </button>
         <input hidden type="file" accept="image/png,image/jpeg">
         <img hidden alt="">
         <div class="tools" hidden>
             <button title="画像を外す">×</button>
-            <a download title="画像をダウンロード"><svg><use href="#download"/></svg></a>
+            <a download title="画像をダウンロード"><svg><use href="img/icons.svg#download"/></svg></a>
         </div>
     </div>
 </template>

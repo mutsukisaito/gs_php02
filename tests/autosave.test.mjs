@@ -1,7 +1,7 @@
 // 本物のDBに接続せず、サーバーから返ってくる版番号やエラーを再現します。
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createCutSaver, createAutoSaver} from '../public/autosave.js';
+import {createCutSaver, createAutoSaver} from '../public/js/autosave.js';
 
 function setup(send) {
     const cut = {id: 5, revision: 1, movie: true};

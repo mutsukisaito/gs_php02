@@ -1,7 +1,7 @@
 // 課題フォルダで node --test tests/progress.test.mjs を実行します。DBへの接続は不要です。
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {calculateProgress} from '../public/progress.js';
+import {calculateProgress} from '../public/js/progress.js';
 
 test('カットが空、または秒数が未入力なら進捗は0%', () => {
     assert.equal(calculateProgress([]).percent, 0);
