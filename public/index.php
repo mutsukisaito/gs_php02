@@ -1,11 +1,9 @@
 <?php
 require __DIR__ . '/common.php';
+require __DIR__ . '/cuts.php';
 $token = csrfToken();
-// SELECTで表示用のデータを登録順に取得。画像は「あるかどうか」だけ調べます。
-$sql = 'SELECT id, revision, seconds, description, prompt, materials,
-        composition IS NOT NULL AS composition, still IS NOT NULL AS still
-        FROM storyboard_cuts ORDER BY id';
-$cuts = connectDb()->query($sql)->fetchAll();
+// まず一覧を読み込み、下のHTMLでJavaScriptへ渡します。
+$cuts = listCuts(connectDb());
 // HTML属性の中で引用符や < などが特別な意味を持たないようにします。
 $initialData = htmlspecialchars(json_encode($cuts, JSON_THROW_ON_ERROR), ENT_QUOTES, 'UTF-8');
 ?>
@@ -17,8 +15,8 @@ $initialData = htmlspecialchars(json_encode($cuts, JSON_THROW_ON_ERROR), ENT_QUO
     <meta name="csrf" content="<?= $token ?>">
     <title>絵コンテ進捗表</title>
     <link rel="stylesheet" href="editor.css?v=<?= filemtime(__DIR__ . '/editor.css') ?>">
-    <script src="video.js?v=<?= filemtime(__DIR__ . '/video.js') ?>" defer></script>
-    <script src="editor.js?v=<?= filemtime(__DIR__ . '/editor.js') ?>" defer></script>
+    <!-- editor.jsから必要な部品を読み込み、HTMLが完成してから実行します。 -->
+    <script type="module" src="editor.js?v=<?= filemtime(__DIR__ . '/editor.js') ?>"></script>
 </head>
 <body>
 <svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
