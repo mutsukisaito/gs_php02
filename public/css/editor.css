@@ -288,10 +288,6 @@ textarea:hover, .cut input[type=number]:hover {
     background: var(--accent);
     box-shadow: 0 3px 16px #0006;
 }
-#count {
-    margin-left: 6px;
-    font-variant-numeric: tabular-nums;
-}
 #add:disabled {
     cursor: default;
     opacity: 1;

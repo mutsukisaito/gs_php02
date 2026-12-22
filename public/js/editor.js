@@ -35,10 +35,10 @@ const editors = new Map();
 let adding = false;
 
 function refreshAddButton() {
-    const count = editors.size;
-    addButton.disabled = adding || count >= limit;
-    document.querySelector('#count').textContent = count + ' / ' + limit;
-    addButton.title = count >= limit ? '上限に達しました。削除すると追加できます。' : '';
+    // 画面には件数を表示せず、PHPから受け取った上限で追加を止めます。
+    const full = editors.size >= limit;
+    addButton.disabled = adding || full;
+    addButton.title = full ? '上限に達しました。削除すると追加できます。' : '';
 }
 
 // 削除で行が詰まっても、DBのIDや端末内の動画のキーは変更しません。

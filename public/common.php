@@ -1,6 +1,6 @@
 <?php
 // 画面と保存処理の両方で、同じカット数の上限を使います。
-const MAX_CUTS = 20;
+const MAX_CUTS = 50;
 
 // 接続エラーなどの詳細やサーバー内のパスをブラウザに表示しません。
 ini_set('display_errors', '0');
